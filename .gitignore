@@ -1,0 +1,10 @@
+# Vivado generated files (create_project.tcl recreates the project)
+*/vivado_proj/*
+!*/vivado_proj/README.txt
+*.jou
+*.log
+*.str
+.Xil/
+xsim.dir/
+*.wdb
+__pycache__/

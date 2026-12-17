@@ -1,0 +1,217 @@
+Expected console output of tb_all_metrics (sim_1) after "run all" - Icarus Verilog 12, default options
+(+N=200 +FULL=1 +CHECKS=1). Random noise sequences differ between simulators, so xsim numbers
+vary slightly (run-to-run spread: IPN about +-0.5 dB, lock times about +-0.3 us).
+
+==============================================================================
+  WIDEBAND TRIPLE-LOOP ADPLL (AFC + CAPLL + SSPLL, 1.9 - 6.1 GHz) - ALL RESULTS
+  every number below is measured by the testbench from simulated DCO edges,
+  not taken from DUT status flags
+  order: METRIC 1..5, CHECK A (race), CHECK B (fault injection), SUMMARY
+==============================================================================
+==============================================================================
+ METRIC 1 : FREQUENCY TUNING RANGE   (1.90 - 6.10 GHz band, closed loop)
+==============================================================================
+ (a) open-loop DCO (codes forced, edges counted): min 1.8500 GHz, max 6.1675 GHz
+ (b) closed-loop lock, frequency = phase-slope fit over 1000 ref cycles:
+     f_set(GHz)   FCW(dec)  lock  t_lock(us)  f_meas(GHz)    error(ppm)
+         1.9000    810667   YES       2.305     1.900001        0.0511
+         2.3200    989867   YES       2.194     2.320001       -0.0462
+         2.7400   1169067   YES       2.559     2.740001        0.0106
+         3.1600   1348267   YES       2.454     3.160001        0.0333
+         3.5800   1527467   YES       2.194     3.580001        0.0197
+         4.0000   1706667   YES       2.422     4.000001       -0.0226
+         4.4200   1885867   YES       2.975     4.420001       -0.0039
+         4.8400   2065067   YES       2.233     4.840001       -0.0457
+         5.2600   2244267   YES       2.435     5.260001       -0.0185
+         5.6800   2423467   YES       3.001     5.680001        0.0268
+         6.1000   2602667   YES       2.194     6.100001       -0.0226
+------------------------------------------------------------------------------
+ RESULT: achieved closed-loop range 1.90 - 6.10 GHz, locked 11/11, worst |error| 0.051 ppm (limit 2.0)
+ METRIC 1 : PASS
+==============================================================================
+==============================================================================
+ METRIC 2 : LOCKING / SETTLING TIME   (200 random frequencies, 1.9-6.1 GHz)
+==============================================================================
+ settle = last exit of the 104 ns moving average of the DCO phase error from a
+          +-0.05 cycle band (independent of DUT flags)
+   ... 50 / 200 runs done, failures so far: 0
+   ... 100 / 200 runs done, failures so far: 0
+   ... 150 / 200 runs done, failures so far: 0
+   ... 200 / 200 runs done, failures so far: 0
+------------------------------------------------------------------------------
+ settling-time histogram (us):
+    1- 2 us : 136
+    2- 3 us : 64
+ runs                  : 200
+ failed (no lock / err>5ppm / flag >0.1us before settle): 0  (early-flag cases: 0)
+ AFC full-search fallbacks : 0
+ lock flag time   mean 2.546 us   max 3.112 us
+ settling time    mean 1.799 us   max 2.552 us
+ worst |freq error| after lock : 0.516 ppm
+ info: single-sample criterion (no averaging) exceeded by noise after lock in 1 runs;
+       largest steady-state rms phase jitter 0.0212 cycles -> +-0.05 band is 2.4 sigma
+ per-run data written to metric2_lock_times.csv (simulation run directory)
+ METRIC 2 : PASS
+==============================================================================
+==============================================================================
+ METRIC 3 : POWER CONSUMPTION  -- ACTIVITY-BASED MODEL ESTIMATE, NOT A MEASUREMENT
+==============================================================================
+ P = sum(counted events x energy/event) + static.  Energies: DCO 0.831 pJ/cycle, counter 0.08 pJ,
+     CKDCO/4 domain 0.40 pJ, digital 12.0 pJ/ref, TDC 8.0 pJ/conv, DTC 4.0 pJ/ref, static 3.20 mW
+  f(GHz)  DCO   cnt   /4dom  dig   TDC   DTC   static |  TOTAL mW
+   1.90   1.58  0.15  0.19  1.84  1.23  0.61  3.20  |    8.806               
+   3.50   2.91  0.14  0.35  1.84  1.23  0.61  3.20  |   10.283               
+   6.10   5.07  0.24  0.61  1.84  1.23  0.61  3.20  |   12.806               
+------------------------------------------------------------------------------
+ METRIC 3 : ESTIMATE  (10.28 mW at 3.5 GHz; activity-based model, real power needs post-layout analysis)
+==============================================================================
+==============================================================================
+ METRIC 4 : PHASE NOISE / JITTER  (3.5 GHz carrier)
+==============================================================================
+ method: DCO phase on ideal grid, 16384-pt Hann FFT (9.4 kHz bins, 107 us record),
+         integrated 10 kHz - 10 MHz
+ noise sources (inputs): DCO -86.4 dBc/Hz @1MHz, ref -153 dBc/Hz,
+                         TDC 3.5 ps, DTC LSB + 4.5 LSB INL, DSM, dither
+  3.5 GHz : locked=1  IPN = -34.50 dBc  (rms jitter 1.212 ps)  freq err -0.074 ppm
+            L(100k)=-114.2  L(1M)=-109.9  L(3M)=-108.6  L(10M)=-105.1 dBc/Hz
+            spectrum written to metric4_psd_3p5GHz.csv
+  1.9 GHz : locked=1  IPN = -34.19 dBc
+  6.1 GHz : locked=1  IPN = -32.08 dBc
+  control : 3.5 GHz with DCO noise switched OFF -> IPN = -41.29 dBc
+            -> the remaining in-band noise is TDC quantisation (3.5 ps -> ~-115 dBc/Hz at 3.5 GHz),
+               so the TDC sets the in-band floor and the DCO the rest.
+------------------------------------------------------------------------------
+ METRIC 4 : PASS  (3.5 GHz: IPN -34.50 dBc, rms jitter 1.212 ps)
+==============================================================================
+==============================================================================
+ METRIC 5 : PVT ROBUSTNESS & CALIBRATION   (SAR AFC search + DTC gain calibration)
+==============================================================================
+  corner                       f(GHz) lock  t_lk   t_set  err(ppm) AFCfull G_dtc  G_ideal  G err
+  nominal                       4.00  YES    2.43    1.62     0.013   no    333.1    333.3   -0.1%
+  DCO slow   (f x0.95)          2.40  YES    2.19    1.35     0.019   no    377.8    378.8   -0.3%
+  DCO slow   (f x0.95)          5.50  YES    2.45    1.68     0.020   no    243.1    242.4    0.3%
+  DCO fast   (f x1.05)          2.40  YES    2.97    2.08    -0.032   no    378.0    378.8   -0.2%
+  DCO fast   (f x1.05)          5.50  YES    2.56    1.86    -0.022   no    242.6    242.4    0.1%
+  AFC Kdco -10%                 4.00  YES    2.39    1.79    -0.004   no    334.3    333.3    0.3%
+  AFC Kdco +10%                 4.00  YES    2.83    1.96     0.003   no    334.3    333.3    0.3%
+  SSPLL Kdco -20%               3.50  YES    2.37    1.69    -0.003   no    380.9    381.0   -0.0%
+  SSPLL Kdco +20%               3.50  YES    2.32    1.56     0.024   no    382.2    381.0    0.3%
+  DTC LSB -15%                  3.30  YES    4.06    2.49     0.040   no    476.0    475.3    0.1%
+  DTC LSB +15%                  3.30  YES    3.90    2.52    -0.021   no    351.5    351.3    0.0%
+  DCO offset -150 MHz           3.00  YES    3.11    2.22    -0.015   no    443.7    444.4   -0.2%
+  DCO offset +150 MHz           5.00  YES    2.19    1.22    -0.016   no    266.9    266.7    0.1%
+  TDC LSB -5% (DLL residual)    4.50  YES    2.30    1.85    -0.024   no    296.8    296.3    0.2%
+  TDC LSB +5% (DLL residual)    4.50  YES    2.34    1.49    -0.002   no    296.0    296.3   -0.1%
+  DCO slow   (f x0.85) extreme  3.00  YES    3.29    2.55     0.012  yes    444.7    444.4    0.1%
+  DTC INL 9 LSB (2x nominal)    2.60  YES    2.44    1.62    -0.027   no    349.1    349.7   -0.2%
+------------------------------------------------------------------------------
+ G_dtc = calibrated DTC gain (LSB/DCO period), G_ideal = true value of the modelled DTC
+ METRIC 5 : PASS  (17/17 corners locked with |err| <= 2.0 ppm)
+==============================================================================
+==============================================================================
+ CHECK A : RACE / ASYNCHRONOUS-START STRESS TEST  (40 runs)
+==============================================================================
+  run  mode         ofs(ps)  f(GHz)   lock  err(ppm)  DTC gain  offset_valid
+    0  edge-block        0   1.9104   YES     -0.053    475.56  1
+    1  async          4742   4.7632   YES     -0.224    280.88  1
+    2  edge-block        0   4.7836   YES      0.206    280.44  1
+    3  async          3056   3.3447   YES     -0.084    399.62  1
+    4  edge-block        0   4.0606   YES     -0.189    328.31  1
+    5  async          2351   2.4738   YES     -0.266    368.69  1
+    6  edge-block        0   2.1891   YES      0.055    416.75  1
+    7  async          6461   3.9438   YES     -0.152    337.31  1
+    8  edge-block        0   2.3284   YES      0.065    390.12  1
+    9  async          4689   4.8822   YES     -0.027    272.81  1
+   10  edge-block        0   3.6548   YES      0.094    365.56  1
+   11  async          3970   5.0288   YES     -0.003    265.12  1
+   12  edge-block        0   6.0102   YES     -0.096    460.88  1
+   13  async          4667   2.2905   YES      0.000    398.12  1
+   14  edge-block        0   4.3378   YES      0.100    308.06  1
+   15  async          6058   2.1689   YES     -0.069    419.88  1
+   16  edge-block        0   5.8487   YES     -0.254    473.44  1
+   17  async           617   5.7520   YES     -0.251    481.88  1
+   18  edge-block        0   4.1629   YES     -0.258    322.75  1
+   19  async          4091   6.0656   YES     -0.000    458.69  1
+   20  edge-block        0   2.1691   YES     -0.204    422.31  1
+   21  async          2359   3.6769   YES      0.116    363.06  1
+   22  edge-block        0   5.2463   YES     -0.077    253.88  1
+   23  async          5286   4.1454   YES      0.142    320.88  1
+   24  edge-block        0   5.1913   YES      0.299    256.56  1
+   25  async          3926   4.0127   YES      0.223    331.00  1
+   26  edge-block        0   2.4957   YES     -0.605    363.50  1
+   27  async          1770   3.5280   YES      0.185    378.38  1
+   28  edge-block        0   3.3165   YES      0.118    401.75  1
+   29  async          1022   2.3996   YES     -0.408    379.56  1
+   30  edge-block        0   5.1836   YES     -0.009    257.69  1
+   31  async          3912   4.1693   YES      0.111    319.00  1
+   32  edge-block        0   4.3885   YES      0.057    303.56  1
+   33  async          1181   2.3010   YES      0.131    394.56  1
+   34  edge-block        0   5.4972   YES     -0.046    242.50  1
+   35  async          1244   2.9792   YES      0.049    447.50  1
+   36  edge-block        0   2.9313   YES      0.190    453.56  1
+   37  async           541   3.1091   YES     -0.060    430.06  1
+   38  edge-block        0   3.2621   YES     -0.183    406.44  1
+   39  async           675   3.7146   YES     -0.320    357.44  1
+------------------------------------------------------------------------------
+ CHECK A : PASS  (0 failures in 40 runs)
+==============================================================================
+==============================================================================
+ CHECK B : FAULT INJECTION - every faulty design must be REJECTED  (20 runs each)
+==============================================================================
+   F1 lock flag tied to AFC (coarse) lock   : 20/20 runs failed -> rejected (good)
+   F2 lock flag tied to CAPLL (freq) lock   : 20/20 runs failed -> rejected (good)
+   F3 DTC gain forced to 0                  : 20/20 runs failed -> rejected (good)
+------------------------------------------------------------------------------
+ CHECK B : PASS  (3 of 3 faults rejected)
+==============================================================================
+
+==============================================================================
+                         SUMMARY  -  SIMULATED RESULTS
+==============================================================================
+ metric                 result                                          status
+------------------------------------------------------------------------------
+ 1 tuning range         1.90-6.10 GHz closed loop, 11/11 locked         PASS
+                        DCO open loop 1.850-6.168 GHz
+ 2 lock/settling        200/200 locked, settle mean 1.80 us, max 2.55 us PASS
+                        lock flag mean 2.55 us, max 3.11 us
+ 3 power @ 3.5 GHz      10.28 mW (1.9 GHz: 8.81, 6.1 GHz: 12.81)         ESTIMATE*
+ 4 integrated PN        -34.50 dBc / 1.212 ps rms jitter @3.5 GHz        PASS
+   L(100k) / L(1M)      -114.2 / -109.9 dBc/Hz  (10k-10M integration)
+   IPN at band edges    1.9 GHz -34.19, 6.1 GHz -32.08 dBc
+ 5 PVT robustness       17/17 corners locked                            PASS
+------------------------------------------------------------------------------
+ A race / async start   40/40 runs locked correctly                     PASS
+ B fault injection      3/3 faulty designs rejected                     PASS
+------------------------------------------------------------------------------
+ * power is an activity-based model estimate; it cannot be measured in RTL simulation.
+ * DCO/DTC/TDC/sampler/reference are behavioural models.
+ OVERALL: 0 of 4 verifiable metrics FAILED  ->  ALL VERIFIABLE METRICS MET
+          0 of 2 verification checks FAILED  ->  TESTBENCH CHECKS PASSED
+==============================================================================
+
+-------------------------------------------------------------------------------
+Expected console output of tb_lock_waveform (sim_wave), Icarus Verilog 12:
+
+==============================================================================
+ LOCK WAVEFORM RUN : 3.500 GHz
+------------------------------------------------------------------------------
+  #   time (us)   event
+   1      0.059   A RESET RELEASED
+   2      0.091   B AFC SEARCH
+   3      0.684   coarse_tuned = 1
+   4      0.684   C CAPLL
+   5      1.335   freq_locked = 1
+   6      1.335   D CAPLL LOCKED
+   7      1.432   E PS1 FREQUENCY
+   8      1.940   F PS2 CHECK
+   9      1.992   H PS3 ZERO POINT
+  10      2.096   I LOOP CLOSED
+  11      2.409   phase_locked = 1
+  12      2.409   adpll_locked = 1
+  13      2.409   J LOCKED
+------------------------------------------------------------------------------
+  locked = 1   lock flag 2.324 us after start   phase settled 1.641 us after start
+  frequency error after lock = 0.0572 ppm  (DCO 3.499999 GHz)
+  final codes: AFC 24, CAPLL 6, SSPLL 11, DTC gain 380.19
+  event times are absolute simulation times; marker file: lock_events.txt
+==============================================================================

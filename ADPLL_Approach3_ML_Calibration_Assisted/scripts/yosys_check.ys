@@ -1,0 +1,6 @@
+# Synthesis sanity check of the digital core (incl. the ML engines) with the
+# open-source Yosys tool.  Run from the project root:  yosys -s scripts/yosys_check.ys
+read_verilog rtl/seq_divider.v rtl/fcw_reg.v rtl/feedback_accumulator.v rtl/phase_freq_detector.v rtl/digital_loop_filter.v rtl/lock_detector.v rtl/lock_sequencer.v rtl/ml_tdc_model.v rtl/ml_dco_gain_predictor.v rtl/ml_rl_filter_controller.v rtl/ml_drift_anomaly_detector.v rtl/ml_background_recal.v rtl/adpll_core.v
+hierarchy -check -top adpll_core
+synth -top adpll_core -flatten
+stat

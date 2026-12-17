@@ -1,0 +1,316 @@
+Expected console output of simulation set sim_1 (tb_all_metrics, run all).
+Produced with Icarus Verilog 12 (iverilog -g2012), run time 5.8 minutes.
+This revision (1.8-3.4 GHz, faster lock) has not been run in Vivado yet; xsim numbers differ
+slightly because the random noise sequences differ between simulators.
+------------------------------------------------------------------------------------------
+==============================================================================
+  ML-ASSISTED SELF-ADAPTIVE ADPLL (1.8 - 3.4 GHz, 100 MHz reference) - ALL RESULTS
+  every number below is measured by the testbench from simulated DCO edges,
+  not taken from DUT status flags
+  order: METRIC 1..5, CHECK A (race), CHECK B (fault injection), SUMMARY
+==============================================================================
+==============================================================================
+ METRIC 1 : FREQUENCY TUNING RANGE   (1.80 - 3.40 GHz band, closed loop)
+==============================================================================
+ (a) open-loop DCO (codes forced, edges counted): min 1.5000 GHz, max 3.9232 GHz
+ (b) closed-loop lock, frequency = phase-slope fit over 1000 ref cycles:
+     f_set(GHz)   FCW(dec)  lock  t_lock(us)  f_meas(GHz)    error(ppm)
+         1.8000   1179648   YES       0.600     1.800000       -0.0950
+         1.9000   1245184   YES       0.600     1.900000       -0.0148
+         2.0000   1310720   YES       0.600     2.000000       -0.0355
+         2.1000   1376256   YES       0.600     2.100000        0.0092
+         2.2000   1441792   YES       0.600     2.200000       -0.0142
+         2.3000   1507328   YES       0.360     2.300000       -0.0451
+         2.4000   1572864   YES       0.360     2.400000       -0.1405
+         2.5000   1638400   YES       0.360     2.500000       -0.0139
+         2.6000   1703936   YES       0.360     2.599999       -0.3497
+         2.7000   1769472   YES       0.360     2.700000       -0.0364
+         2.8000   1835008   YES       0.600     2.800000       -0.0389
+         2.9000   1900544   YES       0.360     2.900000       -0.0161
+         3.0000   1966080   YES       0.600     3.000000       -0.0909
+         3.1000   2031616   YES       0.590     3.100000       -0.0042
+         3.2000   2097152   YES       0.360     3.200000       -0.0381
+         3.3000   2162688   YES       0.600     3.299999       -0.2953
+         3.4000   2228224   YES       0.600     3.400000        0.0479
+------------------------------------------------------------------------------
+ RESULT: achieved closed-loop range 1.80 - 3.40 GHz, locked 17/17, worst |error| 0.350 ppm (limit 2.0)
+ METRIC 1 : PASS
+==============================================================================
+==============================================================================
+ METRIC 2 : LOCKING / SETTLING TIME   (200 random frequencies, 1.8-3.4 GHz)
+==============================================================================
+ settle = last exit of the 100 ns moving average of the DCO phase error from a
+          +-0.05 cycle band (independent of DUT flags)
+   ... 50 / 200 runs done, failures so far: 0
+   ... 100 / 200 runs done, failures so far: 0
+   ... 150 / 200 runs done, failures so far: 0
+   ... 200 / 200 runs done, failures so far: 0
+------------------------------------------------------------------------------
+ settling-time histogram (us):
+   0.00-0.25 us : 121
+   0.25-0.50 us : 77
+   0.50-0.75 us : 2
+ Newton steps of the model-based acquisition: 0:95  1:30  2:75  3:0  4:0
+   (run 0 is the first lock after power-on with the offline-trained model; later runs
+    use the model refined on-chip)
+ runs                  : 200
+ failed (no lock / err>5ppm / flag >0.03 us before settle): 0  (early-flag cases: 0)
+ lock flag time   mean 0.526 us   max 0.930 us
+ settling time    mean 0.224 us   max 0.590 us
+ worst |freq error| after lock : 0.807 ppm
+ info: single-sample criterion (no averaging) exceeded by noise after lock in 0 runs;
+       largest steady-state rms phase jitter 0.0081 cycles -> +-0.05 band is 6.2 sigma
+ per-run data written to metric2_lock_times.csv (simulation run directory)
+ METRIC 2 : PASS
+==============================================================================
+==============================================================================
+ METRIC 3 : POWER CONSUMPTION  -- ACTIVITY-BASED MODEL ESTIMATE, NOT A MEASUREMENT
+==============================================================================
+ P = sum(counted events x energy/event) + static.  Energies: DCO 1.60 pJ/cycle, accumulator 0.15 pJ/cycle,
+     TDC 20.0 pJ/conv, core 25.0 pJ/ref, ML layer 1.50 pJ/operation, sensors 0.50 mW, static 3.00 mW
+  f(GHz)  DCO   acc   TDC   core  ML    sens  static |  TOTAL mW
+   1.80   2.88  0.27  2.00  2.50  1.63  0.50  3.00  |   12.781               
+   2.40   3.84  0.36  2.00  2.50  1.63  0.50  3.00  |   13.831               
+   3.40   5.44  0.51  2.00  2.50  1.63  0.50  3.00  |   15.581               
+------------------------------------------------------------------------------
+ METRIC 3 : ESTIMATE  (13.83 mW at 2.4 GHz, of which ML layer 1.63 mW + sensors 0.50 mW;
+            activity-based model, real power needs post-layout analysis)
+==============================================================================
+==============================================================================
+ METRIC 4 : PHASE NOISE / JITTER  (2.4 GHz carrier)
+==============================================================================
+ method: DCO phase on ideal grid, 16384-pt Hann FFT (6.1 kHz bins, 164 us record),
+         integrated 10 kHz - 10 MHz
+ noise sources (inputs): DCO -100 dBc/Hz @1MHz (2.4 GHz), ref -154 dBc/Hz,
+                         TDC 4 ps LSB + 0.8 LSB INL + 1.5 ps rms noise, tracking-bank quantisation 2.5 kHz
+  2.4 GHz : locked=1  IPN = -34.40 dBc  (rms jitter 1.787 ps)  freq err -0.017 ppm
+            L(100k)=-111.4  L(1M)=-103.6  L(3M)=-104.5  L(10M)=-116.1 dBc/Hz
+            spectrum written to metric4_psd_2p4GHz.csv
+  1.8 GHz : locked=1  IPN = -37.07 dBc
+  3.4 GHz : locked=1  IPN = -31.57 dBc
+  control : 2.4 GHz with DCO noise switched OFF -> IPN = -39.50 dBc
+            -> what remains is TDC quantisation + reference noise, so the DCO
+               sets most of the integrated noise.
+------------------------------------------------------------------------------
+ METRIC 4 : PASS  (2.4 GHz: IPN -34.40 dBc, rms jitter 1.787 ps, L(1M) -103.6 dBc/Hz; limits 2.0 ps, -100 dBc/Hz)
+==============================================================================
+==============================================================================
+ METRIC 5 : PVT ROBUSTNESS & CALIBRATION   (100 PVT samples + drift after lock)
+==============================================================================
+ each sample = new chip (learned state cleared): process DCO f/gain, TDC LSB, supply and
+ temperature at start; after lock temperature and supply drift over 30 us.
+ pass = locked at start AND lock never lost during the drift AND |freq error| <= 2.0 ppm after it
+   #  f(GHz)  Pf     Kdco   T0->T1 (C)     V0->V1 (%)    lock t_set  err_after  trk  recal drops result
+   0  2.112  0.970  0.999   43.1-> 30.0   -5.5-> -5.8  YES   0.27     0.100   32%    0     0   PASS
+   1  2.661  0.995  0.915   44.5-> 55.8   -5.2-> -4.6  YES   0.34     0.178   16%    0     0   PASS
+   2  2.536  1.015  0.930   82.9-> 96.0   -5.0-> -5.4  YES   0.28     0.073   56%    2     0   PASS
+   3  3.240  0.990  0.998   28.0-> 36.9   -4.2-> -4.7  YES   0.26     0.033   55%    2     0   PASS
+   4  2.699  1.039  1.012   41.5-> 37.5   -2.0-> -2.0  YES   0.14     0.219   31%    0     0   PASS
+   5  2.608  1.000  0.932   24.1-> 32.3   -4.8-> -5.1  YES   0.30     0.064   54%    1     0   PASS
+   6  2.623  1.018  1.006   73.1-> 82.0    4.1->  4.5  YES   0.21     0.151   17%    0     0   PASS
+   7  2.562  0.982  1.004   29.3-> 50.6   -0.9-> -1.5  YES   0.24    -0.060   57%    3     0   PASS
+   8  2.658  0.965  0.973   30.3-> 36.7    0.0-> -0.3  YES   0.37     0.115   56%    1     0   PASS
+   9  2.337  0.999  1.013   34.9-> 16.9   -0.8-> -0.8  YES   0.20     0.024   56%    1     0   PASS
+  10  2.293  0.970  1.005   75.3-> 78.7    1.2->  0.8  YES   0.25     0.113   53%    1     0   PASS
+  11  3.133  1.031  1.044   81.4-> 96.5   -0.9-> -1.1  YES   0.34     0.210   53%    1     0   PASS
+  12  2.573  1.018  1.016   23.2-> 21.9    5.0->  5.0  YES   0.26     0.165   12%    0     0   PASS
+  13  1.960  0.949  0.944   45.2-> 45.4   -5.0-> -6.3  YES   0.30    -0.056   55%    2     0   PASS
+  14  2.816  0.990  0.978   79.7-> 66.9    5.4->  5.4  YES   0.28     0.096   54%    1     0   PASS
+  15  2.133  1.006  1.066  -11.1->-20.3    0.1-> -0.9  YES   0.27     0.144   36%    0     0   PASS
+  16  2.963  1.018  0.978    0.7->  4.5    0.4->  0.4  YES   0.24     0.081   34%    0     0   PASS
+  17  3.096  1.022  1.015   33.6-> 30.4   -9.5-> -9.1  YES   0.22     0.059   53%    1     0   PASS
+  18  2.377  1.044  1.084   34.6-> 28.0   -6.9-> -6.7  YES   0.32     0.067   56%    1     0   PASS
+  19  2.726  0.996  0.983  -15.3->-30.0    8.4->  8.2  YES   0.27     0.187   43%    0     0   PASS
+  20  2.538  1.000  0.968   35.6-> 37.7   -7.4-> -8.0  YES   0.25     0.106   53%    1     0   PASS
+  21  3.184  1.026  1.082  -11.7->-14.2   -1.7-> -1.3  YES   0.34    -0.004   58%    1     0   PASS
+  22  2.297  0.956  1.001   30.6-> 41.0   -3.5-> -2.9  YES   0.30     0.042   15%    0     0   PASS
+  23  2.980  1.020  0.911   47.8-> 36.1    7.6->  8.0  YES   0.38    -0.017   56%    2     0   PASS
+  24  3.047  0.969  0.888   40.1-> 36.4    1.2->  1.2  YES   0.34     0.086   26%    0     0   PASS
+  25  2.876  0.970  0.978   38.4-> 43.4   -4.6-> -4.4  YES   0.28     0.134    8%    0     0   PASS
+  26  3.182  1.018  1.067   46.2-> 39.8   -6.3-> -6.3  YES   0.28     0.160   42%    0     0   PASS
+  27  3.032  0.994  1.042   74.3-> 75.7   -1.8-> -2.3  YES   0.30     0.104   54%    1     0   PASS
+  28  1.980  1.004  1.006   78.3-> 70.1    1.5->  2.2  YES   0.32     0.125   55%    1     0   PASS
+  29  2.737  0.981  0.943   28.6-> 44.9   -5.7-> -5.8  YES   0.43     0.125   56%    2     0   PASS
+  30  2.839  1.024  0.942   17.4-> 16.6    8.9->  8.4  YES   0.29     0.138   54%    1     0   PASS
+  31  1.990  0.993  0.961   60.6-> 53.4   -7.5-> -6.6  YES   0.24     0.159   56%    2     0   PASS
+  32  2.654  0.982  1.054   -7.6-> -2.3    2.4->  2.7  YES   0.24     0.117   13%    0     0   PASS
+  33  2.789  0.997  0.990    5.1->  0.1   -2.3-> -2.2  YES   0.23     0.114   59%    1     0   PASS
+  34  2.120  0.965  0.980    6.8->  7.8   -2.1-> -2.0  YES   0.26     0.118   12%    0     0   PASS
+  35  2.314  0.981  1.005   68.2-> 57.2    1.9->  1.6  YES   0.25     0.117   43%    0     0   PASS
+  36  3.190  0.980  0.997   49.1-> 71.2   -3.6-> -3.6  YES   0.39     0.149   54%    2     0   PASS
+  37  2.562  1.037  0.986   21.9-> 41.3    8.1->  7.9  YES   0.54     0.124   54%    2     0   PASS
+  38  2.258  1.011  0.960   37.6-> 23.7    2.7->  2.9  YES   0.40     0.179   55%    1     0   PASS
+  39  2.703  1.013  1.065   65.4-> 71.7    9.0->  8.3  YES   0.39     0.159   54%    1     0   PASS
+  40  2.978  0.993  0.984   57.6-> 59.1   -7.2-> -7.2  YES   0.26     0.062   15%    0     0   PASS
+  41  2.238  1.019  0.946   81.1-> 69.7   -2.4-> -2.5  YES   0.29     0.135   51%    0     0   PASS
+  42  2.162  0.989  0.999  -15.6->-27.4   -4.8-> -5.3  YES   0.23     0.190   21%    0     0   PASS
+  43  2.168  0.992  1.060   58.4-> 69.3   -6.2-> -6.2  YES   0.24     0.149   51%    0     0   PASS
+  44  2.574  0.960  1.043   -2.1-> -7.1    9.9->  9.9  YES   0.34     0.135   31%    0     0   PASS
+  45  2.650  1.027  1.090  -19.8->-25.2    2.9->  3.2  YES   0.36     0.147   54%    1     0   PASS
+  46  2.237  1.019  1.057   71.8-> 70.6   -0.3-> -0.8  YES   0.26     0.177   29%    0     0   PASS
+  47  2.750  0.986  0.963   67.0-> 63.4    0.4-> -0.1  YES   0.27     0.142   47%    0     0   PASS
+  48  2.709  1.038  1.043   59.1-> 60.2   -3.8-> -3.3  YES   0.33     0.124   45%    0     0   PASS
+  49  2.608  0.973  1.095   -1.4->  0.6   -1.9-> -2.3  YES   0.24     0.121   44%    0     0   PASS
+  50  2.842  0.974  1.072   -3.8-> -4.3   -2.4-> -3.1  YES   0.36     0.055   54%    1     0   PASS
+  51  2.123  0.995  1.094   -4.7-> -8.8   -1.1-> -1.4  YES   0.23     0.122    8%    0     0   PASS
+  52  3.204  0.988  0.990  -17.7->-20.2   -2.0-> -2.7  YES   0.31     0.002   56%    1     0   PASS
+  53  2.391  0.976  0.898   50.1-> 44.8    9.1->  9.0  YES   0.30     0.081   29%    0     0   PASS
+  54  2.411  0.973  1.099    6.5->  0.7    1.2->  1.8  YES   0.40     0.180   55%    1     0   PASS
+  55  2.491  1.005  0.944    3.1-> 14.4   -9.2-> -8.6  YES   0.31     0.164   14%    0     0   PASS
+  56  2.304  1.017  1.004  -11.7->-15.2    2.6->  2.0  YES   0.25     0.131   38%    0     0   PASS
+  57  1.975  1.018  1.025   -2.1-> -5.9    2.1->  2.7  YES   0.31     0.111   54%    1     0   PASS
+  58  2.871  0.987  0.942   -0.5-> -2.9   -1.6-> -3.1  YES   0.37     0.116   54%    3     0   PASS
+  59  3.225  1.031  0.961    6.8-> 18.2    2.1->  1.5  YES   0.25     0.004   56%    2     0   PASS
+  60  2.007  0.995  1.001    0.9-> -1.4    5.1->  6.0  YES   0.38     0.097   54%    1     0   PASS
+  61  2.472  1.002  1.016   49.4-> 43.8    4.4->  3.7  YES   0.24     0.129   51%    0     0   PASS
+  62  2.342  0.989  1.002   13.4-> 10.7   -3.5-> -3.2  YES   0.26     0.180   41%    0     0   PASS
+  63  3.226  1.010  0.977   34.7-> 31.9    7.4->  7.6  YES   0.35     0.144   37%    0     0   PASS
+  64  2.740  1.006  1.054   33.9-> 35.5    0.5->  0.1  YES   0.22     0.134   52%    0     0   PASS
+  65  3.078  0.968  1.005   21.2-> 13.7    9.9->  9.5  YES   0.26     0.057   15%    0     0   PASS
+  66  2.155  0.934  0.956   49.0-> 60.0    6.3->  6.6  YES   0.34     0.006   24%    0     0   PASS
+  67  2.004  1.015  0.885   17.4-> 12.4    0.8->  0.9  YES   0.38     0.106   47%    0     0   PASS
+  68  2.029  1.006  1.027  -17.0->-15.6    0.9->  1.4  YES   0.27     0.139   45%    0     0   PASS
+  69  2.655  0.960  1.018  -15.8->-12.2    4.3->  4.3  YES   0.26     0.104   19%    0     0   PASS
+  70  2.710  0.987  0.912    0.1->  3.5   -6.7-> -7.2  YES   0.35     0.078   54%    1     0   PASS
+  71  2.514  1.008  0.974   -3.4->  5.0   -5.8-> -5.8  YES   0.40     0.192   36%    0     0   PASS
+  72  2.502  1.024  0.939   79.5-> 76.8   -1.2-> -1.3  YES   0.42     0.258   26%    0     0   PASS
+  73  3.108  0.999  0.975   -3.4->  2.0    2.4->  3.1  YES   0.26     0.123   42%    0     0   PASS
+  74  2.202  1.068  0.954   75.9-> 77.5    3.0->  2.6  YES   0.26     0.322   35%    0     0   PASS
+  75  2.428  1.030  1.004   -5.5-> -2.7   -0.2-> -0.9  YES   0.26     0.184   55%    1     0   PASS
+  76  3.201  0.967  1.019   14.3-> 13.9    3.4->  4.2  YES   0.29     0.238   55%    1     0   PASS
+  77  2.550  0.973  1.077    9.0-> 19.4   -8.0-> -7.9  YES   0.37     0.176   32%    0     0   PASS
+  78  2.050  1.028  0.970   28.0-> 26.3    1.5->  1.5  YES   0.27     0.193   25%    0     0   PASS
+  79  3.110  1.008  1.018   82.0-> 82.0   -4.9-> -5.1  YES   0.26     0.140   26%    0     0   PASS
+  80  2.731  1.047  1.088   29.4-> 21.9   -3.9-> -2.9  YES   0.40     0.179   56%    2     0   PASS
+  81  2.844  0.976  1.035   42.5-> 29.8   -0.2->  0.1  YES   0.30     0.094   56%    1     0   PASS
+  82  2.713  0.976  0.969  -16.4->-20.7   -2.3-> -2.3  YES   0.30     0.167   22%    0     0   PASS
+  83  2.268  0.980  0.995   43.2-> 23.6   -9.5-> -9.6  YES   0.38     0.146   54%    1     0   PASS
+  84  2.116  0.988  1.026   -8.3-> 10.8   -1.9-> -1.0  YES   0.23     0.180    7%    0     0   PASS
+  85  2.473  1.017  1.001   75.8-> 80.0    0.5->  0.6  YES   0.24     0.144   14%    0     0   PASS
+  86  3.127  1.009  1.094   37.7-> 57.5    8.0->  8.3  YES   0.35     0.206   55%    1     0   PASS
+  87  3.213  0.983  0.910   74.7-> 86.1    9.1->  9.0  YES   0.37     0.061   55%    1     0   PASS
+  88  3.203  1.010  1.006   44.9-> 62.4   -9.8-> -9.5  YES   0.24     0.137   57%    1     0   PASS
+  89  2.051  0.990  0.940   32.0-> 39.0    0.8->  1.0  YES   0.26     0.167   21%    0     0   PASS
+  90  2.647  0.982  1.008   50.9-> 53.5   -8.2-> -7.9  YES   0.24     0.119   25%    0     0   PASS
+  91  2.676  0.977  0.999  -10.3->-17.7   -6.6-> -5.9  YES   0.32     0.150   54%    2     0   PASS
+  92  2.127  1.046  0.964   52.8-> 50.1   -0.5-> -0.9  YES   0.31     0.165   29%    0     0   PASS
+  93  2.594  1.001  1.002   24.0-> 15.2   -0.0-> -0.3  YES   0.29     0.093   41%    0     0   PASS
+  94  2.416  0.998  0.933    5.7->  1.7   -2.5-> -1.8  YES   0.26     0.110   56%    1     0   PASS
+  95  2.831  0.980  0.983   57.3-> 54.9   -3.1-> -3.8  YES   0.42     0.102   48%    0     0   PASS
+  96  2.271  0.941  1.021   -8.1-> -0.4    3.2->  3.7  YES   0.35     0.130   15%    0     0   PASS
+  97  2.358  0.984  1.021   46.5-> 57.1   -7.0-> -7.0  YES   0.26     0.108   49%    0     0   PASS
+  98  2.083  1.013  0.953   60.8-> 58.7   -4.5-> -5.5  YES   0.24     0.090   54%    1     0   PASS
+  99  2.281  0.998  0.949   44.3-> 49.7   -6.6-> -6.6  YES   0.28     0.134   21%    0     0   PASS
+------------------------------------------------------------------------------
+ trk = largest tracking-bank use during the drift (% of half range); recal = hitless re-centrings;
+ drops = times the lock flag fell during drift/hold
+ passed 100/100   cold-start settle mean 0.30 us max 0.54 us   worst |err| 0.322 ppm
+ background recalibrations: 60 in total (max 3 in one sample), relocks: 0, largest trk use 59%
+------------------------------------------------------------------------------
+ same 100 samples with the background ML layer OFF (startup calibration only):
+   sample  2 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after 0.006 ppm, trk use 100%
+   sample  3 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after -0.043 ppm, trk use 100%
+   sample  7 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after -0.023 ppm, trk use 100%
+   sample 13 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after 0.003 ppm, trk use 100%
+   sample 23 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after -0.017 ppm, trk use 100%
+   sample 29 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after 0.004 ppm, trk use 100%
+   sample 31 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after 0.025 ppm, trk use 100%
+   sample 36 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after 0.041 ppm, trk use 100%
+   sample 37 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after -0.008 ppm, trk use 100%
+   sample 39 FAIL: start lock 1, lock lost 0 time(s) during drift (relocked 1), err after 355.383 ppm, trk use 100%
+   sample 58 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after -0.015 ppm, trk use 100%
+   sample 59 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after 0.056 ppm, trk use 100%
+   sample 76 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after 0.031 ppm, trk use 100%
+   sample 80 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after -0.028 ppm, trk use 100%
+   sample 81 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after 0.054 ppm, trk use 100%
+   sample 87 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after 0.014 ppm, trk use 100%
+   sample 91 FAIL: start lock 1, lock lost 1 time(s) during drift (relocked 1), err after 0.056 ppm, trk use 100%
+   passed 83/100 without the background layer  (100/100 with it)
+ per-sample data written to metric5_pvt100.csv (simulation run directory)
+------------------------------------------------------------------------------
+ METRIC 5 : PASS  (100/100 PVT samples locked and in specification after drift)
+==============================================================================
+==============================================================================
+ CHECK A : RACE / ASYNCHRONOUS-START STRESS TEST  (40 runs)
+==============================================================================
+  run  mode         ofs(ps)  f(GHz)   lock  err(ppm)  TDC period(LSB)  model ready
+    0  edge-block        0   1.8040   YES     -0.069           136.71  1
+    1  async          7284   2.8908   YES     -0.163            84.57  1
+    2  edge-block        0   2.8985   YES     -0.336            84.55  1
+    3  async          4695   2.3504   YES      0.459           103.82  1
+    4  edge-block        0   2.6231   YES      0.266            92.95  1
+    5  async          3612   2.0186   YES      0.163           121.65  1
+    6  edge-block        0   1.9101   YES      0.105           127.98  1
+    7  async          9924   2.5786   YES     -0.376            94.73  1
+    8  edge-block        0   1.9632   YES      0.082           124.53  1
+    9  async          7202   2.9361   YES     -0.193            83.68  1
+   10  edge-block        0   2.4685   YES      0.163            98.88  1
+   11  async          6097   2.9919   YES      0.084            81.91  1
+   12  edge-block        0   3.3658   YES      0.225            73.21  1
+   13  async          7169   1.9488   YES     -0.312           125.91  1
+   14  edge-block        0   2.7287   YES      0.136            89.69  1
+   15  async          9306   1.9024   YES      0.135           128.51  1
+   16  edge-block        0   3.3043   YES     -0.111            74.14  1
+   17  async           947   3.2674   YES     -0.312            75.28  1
+   18  edge-block        0   2.6620   YES     -0.225            91.93  1
+   19  async          6283   3.3869   YES     -0.249            72.70  1
+   20  edge-block        0   1.9025   YES      0.239           128.12  1
+   21  async          3624   2.4769   YES     -0.169            98.00  1
+   22  edge-block        0   3.0748   YES     -0.225            79.98  1
+   23  async          8120   2.6554   YES      0.028            92.00  1
+   24  edge-block        0   3.0538   YES      0.081            80.84  1
+   25  async          6030   2.6048   YES      0.081            93.37  1
+   26  edge-block        0   2.0269   YES     -0.052           120.90  1
+   27  async          2718   2.4202   YES     -0.211           100.96  1
+   28  edge-block        0   2.3396   YES     -0.310           104.00  1
+   29  async          1570   1.9903   YES     -0.187           123.41  1
+   30  edge-block        0   3.0509   YES     -0.166            81.41  1
+   31  async          6010   2.6645   YES     -0.030            91.88  1
+   32  edge-block        0   2.7480   YES      0.016            88.63  1
+   33  async          1815   1.9528   YES      0.583           125.69  1
+   34  edge-block        0   3.1703   YES     -0.024            77.80  1
+   35  async          1911   2.2111   YES      0.066           110.00  1
+   36  edge-block        0   2.1929   YES      0.461           111.73  1
+   37  async           831   2.2606   YES     -0.062           107.98  1
+   38  edge-block        0   2.3189   YES      0.065           105.00  1
+   39  async          1037   2.4913   YES     -0.081            97.98  1
+------------------------------------------------------------------------------
+ CHECK A : PASS  (0 failures in 40 runs)
+==============================================================================
+==============================================================================
+ CHECK B : FAULT INJECTION - every faulty design must be REJECTED  (20 runs each)
+==============================================================================
+   F1 lock flag raised at ML preset (step B)  : 20/20 runs failed -> rejected (good)
+   F2 FCW register corrupted (+16 LSB)        : 20/20 runs failed -> rejected (good)
+   F3 learned TDC gain forced to 0            : 20/20 runs failed -> rejected (good)
+------------------------------------------------------------------------------
+ CHECK B : PASS  (3 of 3 faults rejected)
+==============================================================================
+
+==============================================================================
+                         SUMMARY  -  SIMULATED RESULTS
+==============================================================================
+ metric                 result                                          status
+------------------------------------------------------------------------------
+ 1 tuning range         1.80-3.40 GHz closed loop, 17/17 locked          PASS
+                        DCO open loop 1.500-3.923 GHz
+ 2 lock/settling        200/200 locked, settle mean 0.22 us, max 0.59 us PASS
+                        lock flag mean 0.53 us, max 0.93 us
+ 3 power @ 2.4 GHz      13.83 mW (1.8 GHz: 12.78, 3.4 GHz: 15.58)         ESTIMATE*
+                        ML layer 1.63 mW + PVT sensors 0.50 mW included
+ 4 integrated PN        -34.40 dBc / 1.787 ps rms jitter @2.4 GHz        PASS
+   L(100k) / L(1M)      -111.4 / -103.6 dBc/Hz  (10k-10M integration)
+   IPN at band edges    1.8 GHz -37.07, 3.4 GHz -31.57 dBc
+ 5 PVT robustness       100/100 samples in spec after drift              PASS
+                        cold-start settle mean 0.30 us, max 0.54 us
+                        60 hitless recalibrations, 0 relocks
+                        background ML layer OFF: 83/100 samples in spec
+------------------------------------------------------------------------------
+ A race / async start   40/40 runs locked correctly                     PASS
+ B fault injection      3/3 faulty designs rejected                     PASS
+------------------------------------------------------------------------------
+ * power is an activity-based model estimate; it cannot be measured in RTL simulation.
+ * DCO/TDC/PVT sensors/reference are behavioural models.
+ OVERALL: 0 of 4 verifiable metrics FAILED  ->  ALL VERIFIABLE METRICS MET
+          0 of 2 verification checks FAILED  ->  TESTBENCH CHECKS PASSED
+==============================================================================

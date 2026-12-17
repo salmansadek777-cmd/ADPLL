@@ -1,0 +1,6 @@
+# Synthesis sanity check of the digital core with the open-source Yosys tool.
+# Run from the project root:  yosys -s scripts/yosys_check.ys
+read_verilog rtl/seq_divider.v rtl/fcw_reg.v rtl/feedback_divider.v rtl/phase_prediction_logic.v rtl/sigma_delta_dither.v rtl/digital_loop_filter.v rtl/coarse_otw_predictor.v rtl/freq_acq_detector.v rtl/pll_lock_detector.v rtl/lock_controller.v rtl/adpll_core.v
+hierarchy -check -top adpll_core
+synth -top adpll_core -flatten
+stat
